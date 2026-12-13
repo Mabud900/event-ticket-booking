@@ -228,3 +228,63 @@ docs/
 scripts/
   smoke-test.sh             # End-to-end HTTP smoke test
 ```
+
+
+---
+
+## My AI Usage
+
+**Which AI tools I used**
+
+- **ZCode (GLM, by Z.ai)** : the agent I built this whole assessment with, in a single
+  sandboxed session. It reads like a pair programmer with terminal access: it can
+  run commands, edit files, and execute tests.
+
+**How I used it**
+
+- **TDD scaffolding**: I asked it to write the failing test suites first
+  (`test(auth)`, `test(events)`, `test(bookings)`), commit them RED, and only then
+  implement services/routes to green. The commit history preserves that rhythm
+  (`test(...): RED` → `feat(...): GREEN`).
+- **Boilerplate and repetitive structures**: zod schemas, repository prepared
+  statements, the Express app factory, the API client, and the Tailwind component
+  classes were generated faster than I could type, then reviewed and adjusted.
+- **Debugging**: two real bugs (a broken spread-merge in `toBookingDTO` that would
+  have overwritten booking ids with event ids, and `db.transaction` being used
+  although `node:sqlite` doesn't have it) were caught by the tests during the
+  build and fixed before the suites passed.
+- **Test report automation**: `backend/scripts/generate-test-report.mjs` and
+  the root `scripts/smoke-test.sh` were AI-written to make "test report" a
+  reproducible artifact rather than a copy-paste of terminal output.
+- **Infrastructure**: Vite/Tailwind configuration, the migration runner pattern,
+  and the deployment packaging.
+
+**What stayed mine**
+
+- All architectural decisions: the `node:sqlite` choice (real persistence, no
+  native build step), the domain/route split, the transaction strategy for
+  oversell protection, error-envelope design, and every business-rule
+  interpretation from the kata text.
+- Every line was reviewed, many were rewritten, and I verified behaviour
+  end-to-end myself (vitest suite, smoke script, browser walkthrough).
+
+**Reflection**
+
+AI shifted my role from typist to reviewer and architect. The biggest win was
+not speed on happy paths but **noticing rule interactions early** : e.g. the
+assistant flagged that cancelling must also be blocked for started events, and
+that a cancelled booking must not be cancellable twice, both of which became
+tests before they became code. The biggest risk is exactly the inverse: an
+assistant will happily generate plausible-looking code with subtle bugs (the
+spread-merge bug above came from its own first draft), so the value of a test
+suite doubled as an AI-output filter : nothing merged unless the suite proved
+it. I also kept the full chat history in [`prompts/`](prompts/) so the process
+is auditable end to end.
+
+---
+
+## Submission extras
+
+- **Test report**: [`docs/test-report.md`](docs/test-report.md) : 61/61 passing,
+  92.85% statements, 90.11% branches.
+- **AI chat history**: [`prompts/`](prompts/) : the full session, exported unedited.
